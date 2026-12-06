@@ -698,9 +698,9 @@
     { name: '슬레이트', bg: '#e2e8f0', fg: '#1e293b', border: '#475569' }
   ];
 
-  const META_KEY = 'planner_versions_meta_v1';
-  const DATA_PREFIX = 'planner_ver_data_v1_';
-  const ACTIVE_KEY = 'planner_active_ver_v1';
+  const META_KEY = 'planner_versions_meta_v2_clean';
+  const DATA_PREFIX = 'planner_ver_data_v2_clean_';
+  const ACTIVE_KEY = 'planner_active_ver_v2_clean';
 
   function minToStr(m) {
     const h = Math.floor(m / 60);
@@ -721,32 +721,13 @@
   }
 
   function seedInitial() {
-    const v1 = 'basic_a';
-    const v2 = 'basic_b';
-    const v3 = 'blank';
+    const v1 = 'timetable_1';
     const meta = [
-      { id: v1, name: '기본 시간표 A안' },
-      { id: v2, name: '비교용 B안' },
-      { id: v3, name: '빈 시간표' }
-    ];
-    const planA = [
-      { id: 'e1', day: 0, start: 9 * 60, end: 12 * 60, title: '수학 자습', note: '전날 복습·문제풀이', color: 1, cat: 'study' },
-      { id: 'e2', day: 0, start: 13 * 60 + 30, end: 17 * 60, title: '탐구 특강', note: '오후 수업', color: 3, cat: 'academy' },
-      { id: 'e3', day: 2, start: 9 * 60, end: 12 * 60, title: '국어 비문학', note: '기출 3지문', color: 0, cat: 'study' },
-      { id: 'e4', day: 2, start: 18 * 60 + 30, end: 22 * 60, title: '탐구 자습', note: '단원 정리·오답', color: 2, cat: 'study' },
-      { id: 'e5', day: 4, start: 9 * 60, end: 12 * 60, title: '영어 독해', note: '듣기·독해', color: 6, cat: 'study' },
-      { id: 'e6', day: 5, start: 13 * 60 + 30, end: 17 * 60, title: '수학 특강', note: '주말 보충', color: 1, cat: 'academy' }
-    ];
-    const planB = [
-      ...planA,
-      { id: 'e7', day: 3, start: 9 * 60, end: 12 * 60 + 30, title: '국어 독서 특강', note: '오전 수업', color: 0, cat: 'academy' },
-      { id: 'e8', day: 5, start: 18 * 60 + 30, end: 22 * 60, title: '수학 인강', note: '미적분', color: 4, cat: 'academy' }
+      { id: v1, name: '시간표 1' }
     ];
     const blank = [];
     localStorage.setItem(META_KEY, JSON.stringify(meta));
-    localStorage.setItem(DATA_PREFIX + v1, JSON.stringify(planA));
-    localStorage.setItem(DATA_PREFIX + v2, JSON.stringify(planB));
-    localStorage.setItem(DATA_PREFIX + v3, JSON.stringify(blank));
+    localStorage.setItem(DATA_PREFIX + v1, JSON.stringify(blank));
     return meta;
   }
 
