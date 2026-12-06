@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>겨울방학 30분 시간표</title>
+<style>
+  :root {
+    --bg: #f6f4ef;
+    --paper: #fffdf9;
+    --paper-alt: #f9f6f0;
+    --ink: #1e2228;
+    --ink-muted: #6b7280;
+    --ink-faint: #9ca3af;
+    --line-hour: #cbd5e1;
+    --line-half: #e9e4da;
+    --line-weekend: #94a3b8;
+    --accent: #2f5d50;
+    --accent-soft: #e6f0ec;
+    --danger: #dc2626;
+    --shadow: 0 2px 10px rgba(30, 34, 40, 0.06);
+    --modal-bg: rgba(15, 23, 42, 0.45);
+    --radius: 14px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141619;
+      --paper: #1d2025;
+      --paper-alt: #242830;
+      --ink: #f1f5f9;
+      --ink-muted: #94a3b8;
+      --ink-faint: #64748b;
+      --line-hour: #334155;
+      --line-half: #262b33;
+      --line-weekend: #475569;
+      --accent: #52a38b;
+      --accent-soft: #1f332d;
+      --danger: #f87171;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      --modal-bg: rgba(0, 0, 0, 0.65);
+    }
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.4;
+    overscroll-behavior-y: contain;
+  }
+
+  .app-shell {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 12px 12px calc(28px + env(safe-area-inset-bottom));
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .title-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+  h1 {
+    margin: 0;
+    font-family: 'Do Hyeon', 'Pretendard', sans-serif;
+    font-size: 20px;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .top-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .btn {
+    border: 1px solid var(--line-hour);
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 7px 11px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .btn-danger {
+    color: var(--danger);
+    border-color: rgba(220, 38, 38, 0.35);
+  }
+  .btn-sm {
+    padding: 5px 9px;
+    font-size: 12px;
+    border-radius: 8px;
+  }
+
+  /* Version Bar */
+  .version-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 2px 0 8px;
+    scrollbar-width: none;
+    min-width: 0;
+  }
+  .version-bar::-webkit-scrollbar { display: none; }
+
+  .ver-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: var(--paper);
+    border: 1px solid var(--line-hour);
+    color: var(--ink-muted);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .ver-chip.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .ver-chip-add {
+    border-style: dashed;
+    color: var(--accent);
+  }
+
+  /* Control & Summary Strip */
+  .subbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+    background: var(--paper);
+    border: 1px solid var(--line-half);
+    border-radius: var(--radius);
+    padding: 8px 12px;
+    box-shadow: var(--shadow);
+  }
+  .day-filter {
+    display: inline-flex;
+    background: var(--paper-alt);
+    border-radius: 9px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .filter-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .filter-btn.active {
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  .ver-tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  /* Legend / Stats */
+  .stats-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--paper);
+    border: 1px solid var(--line-half);
+  }
+  .stat-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .stat-total {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: transparent;
+  }
+
+  /* Timetable Sheet */
+  .sheet-outer {
+    background: var(--paper);
+    border: 1.5px solid var(--ink);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .sheet-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .grid-table {
+    width: 100%;
+    min-width: 580px;
+    border-collapse: collapse;
+    table-layout: fixed;
+    user-select: none;
+  }
+  .grid-table.compact {
+    min-width: 0;
+  }
+  .grid-table th,
+  .grid-table td {
+    padding: 0;
+    text-align: center;
+    vertical-align: top;
+  }
+  .grid-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    background: var(--paper-alt);
+    border-bottom: 1.5px solid var(--ink);
+    border-right: 1px solid var(--line-hour);
+    height: 34px;
+    line-height: 34px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .grid-table thead th:last-child { border-right: none; }
+  .grid-table thead th.time-col {
+    width: 54px;
+    position: sticky;
+    left: 0;
+    z-index: 5;
+    border-right: 1.5px solid var(--ink);
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+  .grid-table thead th.weekend-start {
+    border-left: 2px solid var(--line-weekend);
+  }
+  .grid-table thead th.sat { color: #2563eb; }
+  .grid-table thead th.sun { color: #dc2626; }
+
+  .time-cell {
+    width: 54px;
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: var(--paper-alt);
+    border-right: 1.5px solid var(--ink);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    height: 24px;
+    line-height: 24px;
+  }
+  .time-cell.half {
+    font-size: 10px;
+    color: var(--ink-faint);
+    font-weight: 400;
+  }
+
+  tr.hour-row td {
+    border-top: 1px solid var(--line-hour);
+  }
+  tr.half-row td {
+    border-top: 1px dashed var(--line-half);
+  }
+  tr:first-child td {
+    border-top: none;
+  }
+
+  td.slot-cell {
+    height: 24px;
+    border-right: 1px solid var(--line-hour);
+    position: relative;
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+  td.slot-cell:last-child { border-right: none; }
+  td.slot-cell.weekend-start {
+    border-left: 2px solid var(--line-weekend);
+  }
+  td.slot-cell:hover {
+    background: rgba(47, 93, 80, 0.08);
+  }
+  td.slot-cell.occupied {
+    cursor: pointer;
+  }
+
+  .event-block {
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    top: 1px;
+    border-radius: 6px;
+    padding: 3px 5px;
+    text-align: left;
+    overflow: hidden;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    border-left: 3px solid rgba(0,0,0,0.2);
+  }
+  .event-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    word-break: keep-all;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .event-meta {
+    font-size: 10px;
+    opacity: 0.85;
+    margin-top: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .hint-foot {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--ink-muted);
+    text-align: center;
+  }
+
+  /* Modal / Bottom Sheet */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: var(--modal-bg);
+    z-index: 50;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+  }
+  .modal-backdrop.open { display: flex; }
+  @media (min-width: 640px) {
+    .modal-backdrop { align-items: center; padding: 16px; }
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 460px;
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 18px 18px 0 0;
+    padding: 18px 18px calc(20px + env(safe-area-inset-bottom));
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 -4px 24px rgba(0,0,0,0.18);
+  }
+  @media (min-width: 640px) {
+    .modal-card {
+      border-radius: 18px;
+      padding: 20px;
+    }
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .modal-title {
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0;
+  }
+  .close-x {
+    border: none;
+    background: var(--paper-alt);
+    color: var(--ink-muted);
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  .field { margin-bottom: 13px; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    margin-bottom: 5px;
+  }
+  .input, select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line-hour);
+    background: var(--paper-alt);
+    color: var(--ink);
+    font-size: 14px;
+    font-family: inherit;
+  }
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .quick-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .qtag {
+    border: 1px solid var(--line-hour);
+    background: var(--paper-alt);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 4px 9px;
+    font-size: 11.5px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .color-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  .color-swatch {
+    height: 34px;
+    border-radius: 9px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .color-swatch.selected {
+    border-color: var(--ink);
+    transform: scale(1.04);
+  }
+
+  .type-pills {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .type-pill {
+    padding: 8px;
+    border-radius: 9px;
+    border: 1px solid var(--line-hour);
+    background: var(--paper-alt);
+    color: var(--ink-muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+  }
+  .type-pill.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .modal-actions .btn { flex: 1; justify-content: center; padding: 11px; }
+
+  .conflict-warn {
+    background: rgba(220, 38, 38, 0.1);
+    color: var(--danger);
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    display: none;
+  }
+  .conflict-warn.show { display: block; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="topbar">
+    <div class="title-wrap">
+      <span class="title-dot"></span>
+      <h1>겨울방학 30분 시간표</h1>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-primary" id="btnAddQuick">+ 일정 추가</button>
+    </div>
+  </div>
+
+  <div class="version-bar" id="versionBar"></div>
+
+  <div class="subbar">
+    <div class="day-filter" id="dayFilter">
+      <button class="filter-btn active" data-mode="all">월~일 전체</button>
+      <button class="filter-btn" data-mode="weekday">주중 (월~금)</button>
+      <button class="filter-btn" data-mode="weekend">주말 (토·일)</button>
+    </div>
+    <div class="ver-tools">
+      <button class="btn btn-sm" id="btnDuplicateVer">복제</button>
+      <button class="btn btn-sm" id="btnRenameVer">이름</button>
+      <button class="btn btn-sm btn-danger" id="btnDeleteVer">삭제</button>
+    </div>
+  </div>
+
+  <div class="stats-wrap" id="statsWrap"></div>
+
+  <div class="sheet-outer">
+    <div class="sheet-scroll">
+      <table class="grid-table" id="gridTable">
+        <thead id="gridHead"></thead>
+        <tbody id="gridBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="hint-foot">빈 칸을 누르면 30분 단위로 바로 입력하고, 입력된 칸을 누르면 수정·삭제할 수 있어요.</div>
+</div>
+
+<!-- Event Modal -->
+<div class="modal-backdrop" id="eventModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 class="modal-title" id="eventModalTitle">일정 넣기</h2>
+      <button class="close-x" id="closeEventModal">✕</button>
+    </div>
+
+    <div class="conflict-warn" id="conflictWarn">겹치는 시간대 일정이 있어요. 저장하면 겹치는 기존 일정이 바뀔 수 있어요.</div>
+
+    <div class="field">
+      <label>과목 · 활동 이름</label>
+      <input class="input" id="evTitle" placeholder="예: 수학 자습, 영어 독해, 탐구 특강">
+      <div class="quick-tags" id="quickTags">
+        <button type="button" class="qtag" data-title="국어" data-color="0" data-cat="study">국어</button>
+        <button type="button" class="qtag" data-title="수학" data-color="1" data-cat="study">수학</button>
+        <button type="button" class="qtag" data-title="영어" data-color="2" data-cat="study">영어</button>
+        <button type="button" class="qtag" data-title="과탐" data-color="3" data-cat="study">과탐</button>
+        <button type="button" class="qtag" data-title="자습·복습" data-color="4" data-cat="study">자습·복습</button>
+        <button type="button" class="qtag" data-title="식사·휴식" data-color="5" data-cat="rest">식사·휴식</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>구분</label>
+      <div class="type-pills" id="catPills">
+        <div class="type-pill active" data-cat="academy">🏫 학원·인강</div>
+        <div class="type-pill" data-cat="study">📖 공부·자습</div>
+        <div class="type-pill" data-cat="rest">🌿 식사·휴식</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>요일 · 시간 (30분 단위)</label>
+      <div class="row-2" style="margin-bottom: 8px;">
+        <select id="evDay"></select>
+        <input class="input" id="evNote" placeholder="메모 (장소·강사 등)">
+      </div>
+      <div class="row-2">
+        <select id="evStart"></select>
+        <select id="evEnd"></select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>색깔</label>
+      <div class="color-grid" id="colorGrid"></div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="btnDeleteEv" style="display:none; flex:0.6;">삭제</button>
+      <button class="btn" id="btnCancelEv">취소</button>
+      <button class="btn btn-primary" id="btnSaveEv">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- Version Name Modal -->
+<div class="modal-backdrop" id="verModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 class="modal-title" id="verModalTitle">새 시간표 버전</h2>
+      <button class="close-x" id="closeVerModal">✕</button>
+    </div>
+    <div class="field">
+      <label>버전 이름</label>
+      <input class="input" id="verNameInput" placeholder="예: 2월 시간표">
+    </div>
+    <div class="modal-actions">
+      <button class="btn" id="btnCancelVer">취소</button>
+      <button class="btn btn-primary" id="btnSaveVer">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 class="modal-title" id="confirmTitle">이 버전을 지울까요?</h2>
+      <button class="close-x" id="closeConfirmModal">✕</button>
+    </div>
+    <p id="confirmDesc" style="margin:0 0 14px; color:var(--ink-muted); font-size:13.5px;"></p>
+    <div class="modal-actions">
+      <button class="btn" id="btnCancelConfirm">취소</button>
+      <button class="btn btn-danger" id="btnOkConfirm">삭제</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
+  const START_MIN = 7 * 60;      // 07:00
+  const END_MIN = 24 * 60;       // 24:00
+  const STEP = 30;               // 30 min
+  const TOTAL_SLOTS = (END_MIN - START_MIN) / STEP; // 34 slots
+
+  const PALETTE = [
+    { name: '코랄', bg: '#fde2e4', fg: '#881337', border: '#e11d48' },
+    { name: '인디고', bg: '#e0e7ff', fg: '#312e81', border: '#4f46e5' },
+    { name: '민트', bg: '#d1fae5', fg: '#065f46', border: '#059669' },
+    { name: '앰버', bg: '#fef3c7', fg: '#78350f', border: '#d97706' },
+    { name: '라벤더', bg: '#ede9fe', fg: '#4c1d95', border: '#7c3aed' },
+    { name: '세이지', bg: '#e2ece9', fg: '#1e3a2f', border: '#4d7c6f' },
+    { name: '스카이', bg: '#dbeafe', fg: '#1e3a8a', border: '#2563eb' },
+    { name: '로즈', bg: '#fce7f3', fg: '#831843', border: '#db2777' },
+    { name: '피치', bg: '#ffedd5', fg: '#7c2d12', border: '#ea580c' },
+    { name: '슬레이트', bg: '#e2e8f0', fg: '#1e293b', border: '#475569' }
+  ];
+
+  const META_KEY = 'planner_versions_meta_v1';
+  const DATA_PREFIX = 'planner_ver_data_v1_';
+  const ACTIVE_KEY = 'planner_active_ver_v1';
+
+  function minToStr(m) {
+    const h = Math.floor(m / 60);
+    const mm = m % 60;
+    const hh = h === 24 ? '24' : String(h).padStart(2, '0');
+    return hh + ':' + String(mm).padStart(2, '0');
+  }
+  function minToLabel(m) {
+    const h24 = Math.floor(m / 60);
+    const mm = m % 60;
+    if (mm !== 0) return ':30';
+    if (h24 === 24) return '12:00';
+    const h12 = h24 > 12 ? h24 - 12 : h24;
+    return h12 + ':00';
+  }
+  function uid() {
+    return 'v_' + Math.random().toString(36).slice(2, 9);
+  }
+
+  function seedInitial() {
+    const v1 = 'basic_a';
+    const v2 = 'basic_b';
+    const v3 = 'blank';
+    const meta = [
+      { id: v1, name: '기본 시간표 A안' },
+      { id: v2, name: '비교용 B안' },
+      { id: v3, name: '빈 시간표' }
+    ];
+    const planA = [
+      { id: 'e1', day: 0, start: 9 * 60, end: 12 * 60, title: '수학 자습', note: '전날 복습·문제풀이', color: 1, cat: 'study' },
+      { id: 'e2', day: 0, start: 13 * 60 + 30, end: 17 * 60, title: '탐구 특강', note: '오후 수업', color: 3, cat: 'academy' },
+      { id: 'e3', day: 2, start: 9 * 60, end: 12 * 60, title: '국어 비문학', note: '기출 3지문', color: 0, cat: 'study' },
+      { id: 'e4', day: 2, start: 18 * 60 + 30, end: 22 * 60, title: '탐구 자습', note: '단원 정리·오답', color: 2, cat: 'study' },
+      { id: 'e5', day: 4, start: 9 * 60, end: 12 * 60, title: '영어 독해', note: '듣기·독해', color: 6, cat: 'study' },
+      { id: 'e6', day: 5, start: 13 * 60 + 30, end: 17 * 60, title: '수학 특강', note: '주말 보충', color: 1, cat: 'academy' }
+    ];
+    const planB = [
+      ...planA,
+      { id: 'e7', day: 3, start: 9 * 60, end: 12 * 60 + 30, title: '국어 독서 특강', note: '오전 수업', color: 0, cat: 'academy' },
+      { id: 'e8', day: 5, start: 18 * 60 + 30, end: 22 * 60, title: '수학 인강', note: '미적분', color: 4, cat: 'academy' }
+    ];
+    const blank = [];
+    localStorage.setItem(META_KEY, JSON.stringify(meta));
+    localStorage.setItem(DATA_PREFIX + v1, JSON.stringify(planA));
+    localStorage.setItem(DATA_PREFIX + v2, JSON.stringify(planB));
+    localStorage.setItem(DATA_PREFIX + v3, JSON.stringify(blank));
+    return meta;
+  }
+
+  function loadMeta() {
+    try {
+      const raw = localStorage.getItem(META_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch (e) {}
+    return seedInitial();
+  }
+
+  function saveMeta(meta) {
+    localStorage.setItem(META_KEY, JSON.stringify(meta));
+  }
+
+  function loadEvents(verId) {
+    try {
+      const raw = localStorage.getItem(DATA_PREFIX + verId);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch (e) {}
+    return [];
+  }
+
+  function saveEvents(verId, events) {
+    localStorage.setItem(DATA_PREFIX + verId, JSON.stringify(events));
+  }
+
+  let versions = loadMeta();
+  let activeVerId = sessionStorage.getItem(ACTIVE_KEY) || versions[0].id;
+  if (!versions.some(v => v.id === activeVerId)) activeVerId = versions[0].id;
+  let dayMode = 'all'; // all | weekday | weekend
+
+  // Modal state
+  let editingEventId = null;
+  let selectedColor = 0;
+  let selectedCat = 'academy';
+  let verModalMode = 'create'; // create | rename
+
+  const versionBar = document.getElementById('versionBar');
+  const gridHead = document.getElementById('gridHead');
+  const gridBody = document.getElementById('gridBody');
+  const gridTable = document.getElementById('gridTable');
+  const statsWrap = document.getElementById('statsWrap');
+
+  function getVisibleDays() {
+    if (dayMode === 'weekday') return [0, 1, 2, 3, 4];
+    if (dayMode === 'weekend') return [5, 6];
+    return [0, 1, 2, 3, 4, 5, 6];
+  }
+
+  function renderVersions() {
+    versionBar.innerHTML = '';
+    versions.forEach(v => {
+      const btn = document.createElement('button');
+      btn.className = 'ver-chip' + (v.id === activeVerId ? ' active' : '');
+      btn.textContent = v.name;
+      btn.onclick = () => {
+        activeVerId = v.id;
+        sessionStorage.setItem(ACTIVE_KEY, activeVerId);
+        renderAll();
+      };
+      versionBar.appendChild(btn);
+    });
+    const addBtn = document.createElement('button');
+    addBtn.className = 'ver-chip ver-chip-add';
+    addBtn.textContent = '+ 새 버전';
+    addBtn.onclick = () => openVerModal('create');
+    versionBar.appendChild(addBtn);
+
+    document.getElementById('btnDeleteVer').disabled = versions.length <= 1;
+  }
+
+  function renderStats(events) {
+    statsWrap.innerHTML = '';
+    let totalMin = 0;
+    const byCat = { academy: 0, study: 0, rest: 0 };
+    const byTitle = new Map();
+
+    events.forEach(ev => {
+      const dur = ev.end - ev.start;
+      totalMin += dur;
+      byCat[ev.cat || 'study'] = (byCat[ev.cat || 'study'] || 0) + dur;
+      const key = ev.title + '|' + ev.color;
+      byTitle.set(key, (byTitle.get(key) || 0) + dur);
+    });
+
+    const totalPill = document.createElement('span');
+    totalPill.className = 'stat-pill stat-total';
+    totalPill.textContent = `주 총 ${(totalMin / 60).toFixed(1).replace('.0', '')}시간 (학원 ${(byCat.academy / 60).toFixed(1).replace('.0', '')}h · 공부 ${(byCat.study / 60).toFixed(1).replace('.0', '')}h)`;
+    statsWrap.appendChild(totalPill);
+
+    byTitle.forEach((mins, key) => {
+      const [title, colorIdx] = key.split('|');
+      const col = PALETTE[Number(colorIdx) || 0];
+      const pill = document.createElement('span');
+      pill.className = 'stat-pill';
+      pill.innerHTML = `<span class="stat-dot" style="background:${col.border}"></span>${escapeHtml(title)} ${(mins / 60).toFixed(1).replace('.0', '')}h`;
+      statsWrap.appendChild(pill);
+    });
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function renderGrid() {
+    const events = loadEvents(activeVerId);
+    const visDays = getVisibleDays();
+    gridTable.className = 'grid-table' + (visDays.length <= 5 ? ' compact' : '');
+
+    // Head
+    let headHtml = '<tr><th class="time-col">시간</th>';
+    visDays.forEach(d => {
+      const cls = [
+        d === 5 && dayMode === 'all' ? 'weekend-start' : '',
+        d === 5 ? 'sat' : '',
+        d === 6 ? 'sun' : ''
+      ].filter(Boolean).join(' ');
+      headHtml += `<th class="${cls}">${DAYS[d]}</th>`;
+    });
+    headHtml += '</tr>';
+    gridHead.innerHTML = headHtml;
+
+    // Map events starting at (day, slotIndex)
+    const startMap = new Map();
+    const occupiedSet = new Set();
+    events.forEach(ev => {
+      const sIdx = Math.floor((ev.start - START_MIN) / STEP);
+      const eIdx = Math.ceil((ev.end - START_MIN) / STEP);
+      if (sIdx < 0 || sIdx >= TOTAL_SLOTS) return;
+      startMap.set(ev.day + '_' + sIdx, { ev, span: Math.max(1, eIdx - sIdx) });
+      for (let i = sIdx; i < eIdx; i++) {
+        occupiedSet.add(ev.day + '_' + i);
+      }
+    });
+
+    gridBody.innerHTML = '';
+    for (let s = 0; s < TOTAL_SLOTS; s++) {
+      const curMin = START_MIN + s * STEP;
+      const isHour = curMin % 60 === 0;
+      const tr = document.createElement('tr');
+      tr.className = isHour ? 'hour-row' : 'half-row';
+
+      const tdTime = document.createElement('td');
+      tdTime.className = 'time-cell' + (isHour ? '' : ' half');
+      tdTime.textContent = minToLabel(curMin);
+      tr.appendChild(tdTime);
+
+      visDays.forEach(d => {
+        const td = document.createElement('td');
+        td.className = 'slot-cell' + (d === 5 && dayMode === 'all' ? ' weekend-start' : '');
+        const key = d + '_' + s;
+        if (occupiedSet.has(key)) td.classList.add('occupied');
+
+        const entry = startMap.get(key);
+        if (entry) {
+          const { ev, span } = entry;
+          const col = PALETTE[ev.color % PALETTE.length];
+          const block = document.createElement('div');
+          block.className = 'event-block';
+          block.style.background = col.bg;
+          block.style.color = col.fg;
+          block.style.borderLeftColor = col.border;
+          block.style.height = (span * 24 - 2) + 'px';
+          block.innerHTML = `<div class="event-title">${escapeHtml(ev.title)}</div>` +
+            (span >= 2 ? `<div class="event-meta">${escapeHtml(ev.note || (minToStr(ev.start) + '~' + minToStr(ev.end)))}</div>` : '');
+          block.onclick = (e) => {
+            e.stopPropagation();
+            openEventModal({ editEvent: ev });
+          };
+          td.appendChild(block);
+        } else {
+          td.onclick = () => {
+            // If clicking inside an occupied slot without start block, find covering event
+            const covering = events.find(ev => ev.day === d && curMin >= ev.start && curMin < ev.end);
+            if (covering) {
+              openEventModal({ editEvent: covering });
+            } else {
+              openEventModal({ day: d, startMin: curMin });
+            }
+          };
+        }
+        tr.appendChild(td);
+      });
+      gridBody.appendChild(tr);
+    }
+
+    renderStats(events);
+  }
+
+  function renderAll() {
+    renderVersions();
+    renderGrid();
+  }
+
+  // Selectors init
+  function initFormOptions() {
+    const evDay = document.getElementById('evDay');
+    evDay.innerHTML = DAYS.map((d, i) => `<option value="${i}">${d}요일</option>`).join('');
+
+    const evStart = document.getElementById('evStart');
+    const evEnd = document.getElementById('evEnd');
+    let startOpts = '';
+    let endOpts = '';
+    for (let m = START_MIN; m < END_MIN; m += STEP) {
+      startOpts += `<option value="${m}">${minToStr(m)}</option>`;
+    }
+    for (let m = START_MIN + STEP; m <= END_MIN; m += STEP) {
+      endOpts += `<option value="${m}">${minToStr(m)}</option>`;
+    }
+    evStart.innerHTML = startOpts;
+    evEnd.innerHTML = endOpts;
+
+    const colorGrid = document.getElementById('colorGrid');
+    colorGrid.innerHTML = PALETTE.map((c, idx) =>
+      `<div class="color-swatch" data-idx="${idx}" style="background:${c.bg}; color:${c.fg}; border-bottom:3px solid ${c.border}">${c.name}</div>`
+    ).join('');
+    colorGrid.querySelectorAll('.color-swatch').forEach(el => {
+      el.onclick = () => {
+        selectedColor = Number(el.dataset.idx);
+        syncColorSelection();
+      };
+    });
+  }
+
+  function syncColorSelection() {
+    document.querySelectorAll('.color-swatch').forEach(el => {
+      el.classList.toggle('selected', Number(el.dataset.idx) === selectedColor);
+    });
+  }
+  function syncCatSelection() {
+    document.querySelectorAll('#catPills .type-pill').forEach(el => {
+      el.classList.toggle('active', el.dataset.cat === selectedCat);
+    });
+  }
+
+  function checkConflict() {
+    const day = Number(document.getElementById('evDay').value);
+    const start = Number(document.getElementById('evStart').value);
+    const end = Number(document.getElementById('evEnd').value);
+    const events = loadEvents(activeVerId);
+    const has = events.some(ev => ev.id !== editingEventId && ev.day === day && start < ev.end && end > ev.start);
+    document.getElementById('conflictWarn').classList.toggle('show', has);
+  }
+
+  function openEventModal({ day = 0, startMin = 9 * 60, editEvent = null } = {}) {
+    const modal = document.getElementById('eventModal');
+    const titleEl = document.getElementById('eventModalTitle');
+    const delBtn = document.getElementById('btnDeleteEv');
+
+    if (editEvent) {
+      editingEventId = editEvent.id;
+      titleEl.textContent = '일정 수정';
+      document.getElementById('evTitle').value = editEvent.title;
+      document.getElementById('evNote').value = editEvent.note || '';
+      document.getElementById('evDay').value = editEvent.day;
+      document.getElementById('evStart').value = editEvent.start;
+      document.getElementById('evEnd').value = editEvent.end;
+      selectedColor = editEvent.color || 0;
+      selectedCat = editEvent.cat || 'academy';
+      delBtn.style.display = 'inline-flex';
+    } else {
+      editingEventId = null;
+      titleEl.textContent = '일정 넣기';
+      document.getElementById('evTitle').value = '';
+      document.getElementById('evNote').value = '';
+      document.getElementById('evDay').value = day;
+      document.getElementById('evStart').value = startMin;
+      document.getElementById('evEnd').value = Math.min(END_MIN, startMin + 60);
+      selectedColor = (loadEvents(activeVerId).length) % PALETTE.length;
+      selectedCat = 'academy';
+      delBtn.style.display = 'none';
+    }
+    syncColorSelection();
+    syncCatSelection();
+    checkConflict();
+    modal.classList.add('open');
+  }
+
+  function closeEventModal() {
+    document.getElementById('eventModal').classList.remove('open');
+  }
+
+  document.getElementById('evStart').onchange = () => {
+    const s = Number(document.getElementById('evStart').value);
+    const eEl = document.getElementById('evEnd');
+    if (Number(eEl.value) <= s) {
+      eEl.value = Math.min(END_MIN, s + STEP);
+    }
+    checkConflict();
+  };
+  document.getElementById('evEnd').onchange = checkConflict;
+  document.getElementById('evDay').onchange = checkConflict;
+
+  // Auto-match color when typing same subject name
+  document.getElementById('evTitle').oninput = (e) => {
+    if (editingEventId) return;
+    const val = e.target.value.trim();
+    if (!val) return;
+    const match = loadEvents(activeVerId).find(ev => ev.title === val);
+    if (match) {
+      selectedColor = match.color;
+      syncColorSelection();
+    }
+  };
+
+  document.querySelectorAll('.qtag').forEach(btn => {
+    btn.onclick = () => {
+      document.getElementById('evTitle').value = btn.dataset.title;
+      selectedColor = Number(btn.dataset.color);
+      selectedCat = btn.dataset.cat;
+      syncColorSelection();
+      syncCatSelection();
+    };
+  });
+
+  document.querySelectorAll('#catPills .type-pill').forEach(el => {
+    el.onclick = () => {
+      selectedCat = el.dataset.cat;
+      syncCatSelection();
+    };
+  });
+
+  document.getElementById('btnSaveEv').onclick = () => {
+    const title = document.getElementById('evTitle').value.trim();
+    if (!title) {
+      document.getElementById('evTitle').focus();
+      return;
+    }
+    const day = Number(document.getElementById('evDay').value);
+    const start = Number(document.getElementById('evStart').value);
+    let end = Number(document.getElementById('evEnd').value);
+    if (end <= start) end = Math.min(END_MIN, start + STEP);
+    const note = document.getElementById('evNote').value.trim();
+
+    let events = loadEvents(activeVerId);
+    // Remove overlapping events when saving
+    events = events.filter(ev => ev.id !== editingEventId && !(ev.day === day && start < ev.end && end > ev.start));
+    events.push({
+      id: editingEventId || uid(),
+      day,
+      start,
+      end,
+      title,
+      note,
+      color: selectedColor,
+      cat: selectedCat
+    });
+    saveEvents(activeVerId, events);
+    closeEventModal();
+    renderGrid();
+  };
+
+  document.getElementById('btnDeleteEv').onclick = () => {
+    if (!editingEventId) return;
+    const events = loadEvents(activeVerId).filter(ev => ev.id !== editingEventId);
+    saveEvents(activeVerId, events);
+    closeEventModal();
+    renderGrid();
+  };
+
+  document.getElementById('closeEventModal').onclick = closeEventModal;
+  document.getElementById('btnCancelEv').onclick = closeEventModal;
+  document.getElementById('btnAddQuick').onclick = () => openEventModal();
+
+  // Day filter
+  document.querySelectorAll('#dayFilter .filter-btn').forEach(btn => {
+    btn.onclick = () => {
+      dayMode = btn.dataset.mode;
+      document.querySelectorAll('#dayFilter .filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+      renderGrid();
+    };
+  });
+
+  // Version modal
+  function openVerModal(mode) {
+    verModalMode = mode;
+    const cur = versions.find(v => v.id === activeVerId);
+    document.getElementById('verModalTitle').textContent = mode === 'create' ? '새 시간표 버전 만들기' : '버전 이름 바꾸기';
+    document.getElementById('verNameInput').value = mode === 'rename' && cur ? cur.name : '';
+    document.getElementById('verModal').classList.add('open');
+    setTimeout(() => document.getElementById('verNameInput').focus(), 50);
+  }
+  function closeVerModal() {
+    document.getElementById('verModal').classList.remove('open');
+  }
+  document.getElementById('btnSaveVer').onclick = () => {
+    const name = document.getElementById('verNameInput').value.trim();
+    if (!name) return;
+    if (verModalMode === 'create') {
+      const id = uid();
+      versions.push({ id, name });
+      saveMeta(versions);
+      saveEvents(id, []);
+      activeVerId = id;
+      sessionStorage.setItem(ACTIVE_KEY, activeVerId);
+    } else {
+      const cur = versions.find(v => v.id === activeVerId);
+      if (cur) cur.name = name;
+      saveMeta(versions);
+    }
+    closeVerModal();
+    renderAll();
+  };
+  document.getElementById('closeVerModal').onclick = closeVerModal;
+  document.getElementById('btnCancelVer').onclick = closeVerModal;
+  document.getElementById('btnRenameVer').onclick = () => openVerModal('rename');
+
+  // Duplicate version
+  document.getElementById('btnDuplicateVer').onclick = () => {
+    const cur = versions.find(v => v.id === activeVerId);
+    const id = uid();
+    const copyName = (cur ? cur.name : '시간표') + ' 사본';
+    versions.push({ id, name: copyName });
+    saveMeta(versions);
+    saveEvents(id, loadEvents(activeVerId));
+    activeVerId = id;
+    sessionStorage.setItem(ACTIVE_KEY, activeVerId);
+    renderAll();
+  };
+
+  // Delete version
+  document.getElementById('btnDeleteVer').onclick = () => {
+    if (versions.length <= 1) return;
+    const cur = versions.find(v => v.id === activeVerId);
+    document.getElementById('confirmDesc').textContent = `"${cur ? cur.name : ''}" 시간표를 삭제할까요?`;
+    document.getElementById('confirmModal').classList.add('open');
+  };
+  document.getElementById('closeConfirmModal').onclick = () => document.getElementById('confirmModal').classList.remove('open');
+  document.getElementById('btnCancelConfirm').onclick = () => document.getElementById('confirmModal').classList.remove('open');
+  document.getElementById('btnOkConfirm').onclick = () => {
+    if (versions.length <= 1) return;
+    localStorage.removeItem(DATA_PREFIX + activeVerId);
+    versions = versions.filter(v => v.id !== activeVerId);
+    saveMeta(versions);
+    activeVerId = versions[0].id;
+    sessionStorage.setItem(ACTIVE_KEY, activeVerId);
+    document.getElementById('confirmModal').classList.remove('open');
+    renderAll();
+  };
+
+  initFormOptions();
+  renderAll();
+})();
+</script>
+</body>
+</html>
